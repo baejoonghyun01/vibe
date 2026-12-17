@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리오넬 메시 연대기</title>
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --paper-dark: #e8dcbf;
+    --ink: #2b2118;
+    --ink-soft: #5b4a3a;
+    --rule: #b89b6a;
+    --accent: #8a1c2b;        /* 제목·장 번호 */
+    --cover: #14213d;
+    --gold: #d4af6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #1d1710 radial-gradient(ellipse at top, #33281b, #120e09 70%) fixed;
+    color: var(--ink);
+    font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", "바탕", Georgia, serif;
+    line-height: 1.95;
+    font-size: 17px;
+  }
+  a { color: var(--accent); }
+
+  /* ================= 표지 ================= */
+  .cover {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 60px 20px;
+  }
+  .book {
+    width: min(900px, 100%);
+    display: grid; grid-template-columns: 1fr 1.1fr;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.35) 0 14px, rgba(255,255,255,.06) 14px 16px, transparent 16px),
+      linear-gradient(160deg, #1b2b52, var(--cover) 55%, #0c1428);
+    border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 40px 80px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,175,106,.25);
+    color: var(--gold);
+    overflow: hidden;
+  }
+  .book .frame { padding: 34px 20px 34px 44px; display: grid; place-items: center; }
+  .book .frame img {
+    width: 100%; max-width: 320px; display: block;
+    border: 6px solid #efe3c4; outline: 1px solid var(--gold); outline-offset: 6px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    filter: sepia(.12) contrast(1.03);
+  }
+  .book .title-area {
+    padding: 50px 44px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+    border-left: 1px solid rgba(212,175,106,.2);
+  }
+  .book .series { letter-spacing: 6px; font-size: 12px; opacity: .85; }
+  .book h1 {
+    font-size: clamp(34px, 5vw, 52px); line-height: 1.25; margin: 22px 0 10px;
+    background: linear-gradient(180deg, #f6dea0, #b98d3c); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .book .en { letter-spacing: 5px; font-size: 14px; }
+  .book .ornament { margin: 26px 0; font-size: 22px; letter-spacing: 12px; }
+  .book .years { font-size: 15px; letter-spacing: 3px; color: #e9d8ad; }
+  .book .publisher { margin-top: 40px; font-size: 12px; letter-spacing: 3px; opacity: .7; }
+  .open-hint { margin-top: 24px; text-align: center; color: #b7a37f; font-size: 14px; letter-spacing: 2px; animation: bob 2.2s infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* ================= 본문 종이 ================= */
+  .page {
+    width: min(860px, 94vw);
+    margin: 0 auto 60px;
+    padding: clamp(36px, 7vw, 84px) clamp(24px, 7vw, 90px);
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.5), transparent 60%),
+      linear-gradient(var(--paper), var(--paper-dark));
+    border-radius: 4px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 0 80px rgba(120, 90, 40, .18);
+    position: relative;
+  }
+  .page::after { /* 페이지 번호 */
+    content: attr(data-page); position: absolute; bottom: 22px; left: 0; right: 0;
+    text-align: center; font-size: 13px; color: var(--ink-soft); letter-spacing: 2px;
+  }
+
+  /* 목차 */
+  .toc h2 { text-align: center; font-size: 28px; letter-spacing: 10px; margin-bottom: 30px; }
+  .toc ol { list-style: none; }
+  .toc li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; }
+  .toc li a { color: var(--ink); text-decoration: none; }
+  .toc li a:hover { color: var(--accent); }
+  .toc .dots { flex: 1; border-bottom: 2px dotted var(--rule); transform: translateY(-5px); }
+  .toc .no { color: var(--accent); font-weight: 700; min-width: 64px; }
+
+  /* 장 제목 */
+  .chapter-head { text-align: center; margin-bottom: 40px; }
+  .chapter-head .label { color: var(--accent); letter-spacing: 8px; font-size: 14px; font-weight: 700; }
+  .chapter-head h2 { font-size: clamp(28px, 4.5vw, 40px); margin: 8px 0 4px; letter-spacing: 2px; }
+  .chapter-head .period { color: var(--ink-soft); font-size: 15px; letter-spacing: 3px; }
+  .chapter-head .flourish { margin-top: 16px; color: var(--rule); letter-spacing: 14px; }
+  .chapter-head .emblem { display: inline-block; margin-top: 18px; }
+  .emblem img { width: 74px; height: 74px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+  .emblem .fallback { display: none; }
+  .emblem.missing img { display: none; }
+  .emblem.missing .fallback {   /* 엠블럼 파일이 없을 때: 엠블럼을 흉내 내지 않는 단순한 색 배지 */
+    display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%;
+    font-family: system-ui, sans-serif; font-weight: 900; letter-spacing: 1px; color: #fff;
+    border: 3px solid #fff; box-shadow: 0 0 0 1px var(--rule);
+  }
+  .emblem.barca .fallback { background: linear-gradient(90deg, #a50044 50%, #004d98 50%); }
+  .emblem.arg .fallback { background: repeating-linear-gradient(90deg, #75c6ff 0 12px, #fff 12px 24px); color: #14213d; }
+
+  /* 본문 */
+  .page p { text-align: left; word-break: keep-all; margin-bottom: 1.1em; }
+  .page h3 { font-size: 21px; margin: 2em 0 .6em; color: var(--ink); }
+  .page h3::before { content: "§ "; color: var(--accent); }
+  .lead::first-letter {
+    float: left; font-size: 4.2em; line-height: .9; padding: 6px 10px 0 0;
+    color: var(--accent); font-weight: 700;
+  }
+  .page em { font-style: normal; border-bottom: 1px solid var(--rule); }
+
+  /* 그림 */
+  figure.plate { margin: 2.2em 0; }
+  figure.plate img {
+    width: 100%; display: block;
+    border: 10px solid #fffaf0; box-shadow: 0 8px 22px rgba(60,40,10,.35);
+    filter: sepia(.1);
+  }
+  figure.plate.portrait { float: right; width: 42%; margin: .4em 0 1.2em 1.8em; }
+  figure.plate figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+  figure.plate figcaption b { color: var(--accent); }
+  .clear { clear: both; }
+
+  /* 역사 노트 (옆글 상자) */
+  .note-box {
+    margin: 2em 0; padding: 20px 24px;
+    background: rgba(255,250,235,.7);
+    border-left: 4px solid var(--accent);
+    font-size: 15.5px;
+  }
+  .note-box .t { font-weight: 700; color: var(--accent); letter-spacing: 3px; font-size: 13px; margin-bottom: 6px; }
+  .note-box p { margin: 0; }
+
+  /* 인용(기록에 남은 장면) */
+  .scene { text-align: center; font-size: 19px; margin: 2em auto; max-width: 560px; color: var(--ink-soft); }
+  .scene::before, .scene::after { content: "❦"; display: block; color: var(--rule); margin: 6px 0; }
+
+  /* 부록: 숫자 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); margin: 1.5em 0; }
+  .stat { text-align: center; padding: 22px 8px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .stat:nth-child(3n) { border-right: none; }
+  .stat:nth-last-child(-n+3) { border-bottom: none; }
+  .stat .n { font-size: 38px; font-weight: 700; color: var(--accent); }
+  .stat .l { font-size: 14px; color: var(--ink-soft); }
+
+  /* 부록: 표 */
+  table { width: 100%; border-collapse: collapse; margin: 1.2em 0; font-size: 15.5px; }
+  caption { text-align: left; font-weight: 700; margin-bottom: 8px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  thead th { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+  td:first-child { white-space: nowrap; color: var(--accent); font-weight: 700; }
+
+  .credits li { margin: 0 0 10px 1.2em; font-size: 14.5px; }
+  .colophon { text-align: center; color: #b7a37f; font-size: 13px; padding: 10px 20px 60px; line-height: 1.8; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s, transform .9s; }
+  .reveal.show { opacity: 1; transform: none; }
+
+  @media (max-width: 720px) {
+    .book { grid-template-columns: 1fr; }
+    .book .frame { padding: 34px 30px 0; }
+    .book .title-area { border-left: none; }
+    figure.plate.portrait { float: none; width: 100%; margin: 2em 0; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3n) { border-right: 1px solid var(--rule); }
+    .stat:nth-child(2n) { border-right: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 표지 ================= -->
+<header class="cover">
+  <div>
+    <div class="book">
+      <div class="frame">
+        <img src="images/messi.jpg" alt="아르헨티나 대표팀 훈련복을 입은 리오넬 메시 (2018)">
+      </div>
+      <div class="title-area">
+        <div class="series">위대한 선수 이야기 · 제10권</div>
+        <h1>리오넬 메시<br>연대기</h1>
+        <div class="en">THE CHRONICLE OF LIONEL MESSI</div>
+        <div class="ornament">✦ ✦ ✦</div>
+        <div class="years">1987 — 현재</div>
+        <div class="publisher">로사리오에서 세계의 정상까지</div>
+      </div>
+    </div>
+    <div class="open-hint">책장을 넘기려면 아래로 ↓</div>
+  </div>
+</header>
+
+<!-- ================= 목차 ================= -->
+<section class="page toc reveal" data-page="— i —">
+  <h2>목 차</h2>
+  <ol>
+    <li><span class="no">서문</span><a href="#preface">작은 소년, 큰 역사</a><span class="dots"></span>1</li>
+    <li><span class="no">제1장</span><a href="#ch1">로사리오의 소년</a><span class="dots"></span>2</li>
+    <li><span class="no">제2장</span><a href="#ch2">바다를 건넌 약속</a><span class="dots"></span>3</li>
+    <li><span class="no">제3장</span><a href="#ch3">바르셀로나의 황금시대</a><span class="dots"></span>4</li>
+    <li><span class="no">제4장</span><a href="#ch4">대표팀의 눈물과 영광</a><span class="dots"></span>5</li>
+    <li><span class="no">제5장</span><a href="#ch5">새로운 무대</a><span class="dots"></span>6</li>
+    <li><span class="no">부록</span><a href="#appendix">기록과 연표</a><span class="dots"></span>7</li>
+  </ol>
+</section>
+
+<!-- ================= 서문 ================= -->
+<section class="page reveal" id="preface" data-page="— 1 —">
+  <div class="chapter-head">
+    <div class="label">PREFACE</div>
+    <h2>서문 — 작은 소년, 큰 역사</h2>
+    <div class="flourish">❧ ❧ ❧</div>
+  </div>
+  <p class="lead">
+    축구의 역사는 수많은 이름으로 채워져 있다. 그러나 한 선수의 생애가 곧 한 시대의 기록이 되는 경우는 드물다.
+    리오넬 안드레스 메시(Lionel Andrés Messi)는 그 드문 예다. 성장이 멈출지도 모른다는 진단을 받았던 아르헨티나의 소년은,
+    20여 년에 걸쳐 클럽과 대표팀에서 거의 모든 우승을 경험하고 개인 최고 영예인 발롱도르를 여덟 번 받았다.
+  </p>
+  <p>
+    이 책은 메시의 생애를 다섯 개의 장으로 나누어 시간 순서대로 살펴본다. 고향 로사리오에서의 어린 시절, 바르셀로나로 건너간 결단,
+    클럽 축구의 황금시대, 대표팀에서 겪은 좌절과 마침내 이룬 영광, 그리고 유럽을 떠나 맞이한 새로운 무대까지.
+    마지막 부록에는 그의 기록과 연표를 정리했다.
+  </p>
+</section>
+
+<!-- ================= 제1장 ================= -->
+<section class="page reveal" id="ch1" data-page="— 2 —">
+  <div class="chapter-head">
+    <div class="label">제 1 장</div>
+    <h2>로사리오의 소년</h2>
+    <div class="period">1987 – 2000</div>
+    <div class="flourish">❧ ❧ ❧</div>
+  </div>
+  <p class="lead">
+    메시는 1987년 6월 24일 아르헨티나 산타페주의 항구 도시 로사리오에서 태어났다. 아버지 호르헤는 철강 공장 노동자였고,
+    어머니 셀리아는 자석 공장에서 일했다. 네 남매 가운데 셋째였던 그는 형들을 따라 골목에서 공을 차며 자랐다.
+  </p>
+  <p>
+    그의 재능을 가장 먼저 알아본 사람은 외할머니 셀리아였다고 전해진다. 또래보다 훨씬 작았던 손자를 경기에 넣어 달라고 코치에게 부탁한 것도 할머니였다.
+    메시가 지금도 골을 넣은 뒤 두 손가락으로 하늘을 가리키는 것은, 그가 열 살 무렵 세상을 떠난 할머니를 기리는 몸짓으로 알려져 있다.
+  </p>
+
+  <h3>뉴웰스 올드보이스와 '87년생 기계'</h3>
+  <p>
+    여섯 살 무렵 메시는 고향 클럽 뉴웰스 올드보이스의 유소년팀에 들어갔다. 그가 속한 1987년생 팀은 몇 년 동안 거의 지지 않아
+    <em>'87년생 기계(La Máquina del 87)'</em>라는 별칭으로 불렸다. 작은 체구로 공을 몰고 수비수 여럿을 제치는 모습은 이미 동네의 화젯거리였다.
+  </p>
+
+  <div class="note-box">
+    <div class="t">역사 노트 · 성장 호르몬 결핍</div>
+    <p>
+      열 살 무렵 메시는 성장 호르몬 결핍 진단을 받았다. 치료에는 매일 밤 호르몬 주사가 필요했고, 한 달 치료비가 아버지 월급에 맞먹을 만큼 비쌌다.
+      처음에는 가족과 클럽이 비용을 나누어 감당했지만 곧 한계에 부딪혔고, 이 문제는 그의 인생 행로를 바꾸는 계기가 된다.
+    </p>
+  </div>
+</section>
+
+<!-- ================= 제2장 ================= -->
+<section class="page reveal" id="ch2" data-page="— 3 —">
+  <div class="chapter-head">
+    <div class="label">제 2 장</div>
+    <h2>바다를 건넌 약속</h2>
+    <div class="period">2000 – 2008</div>
+    <div class="flourish">❧ ❧ ❧</div>
+  </div>
+  <p class="lead">
+    2000년, 열세 살의 메시는 아버지와 함께 스페인 바르셀로나로 향했다. FC 바르셀로나가 그의 치료비를 지원하는 조건으로 입단 테스트를 제안했기 때문이다.
+    테스트를 지켜본 관계자들은 그의 재능에 놀랐지만, 어린 외국인 선수를 데려오는 결정은 쉽게 내려지지 않았다.
+  </p>
+
+  <p class="scene">
+    망설이는 사이 소년을 놓칠까 걱정한 바르셀로나의 카를레스 렉사크 단장은<br>
+    식당에 있던 <b>종이 냅킨</b> 위에 입단 약속을 적어 서명했다.
+  </p>
+
+  <p>
+    이른바 '냅킨 계약'으로 유명한 이 일화 이후, 메시는 바르셀로나 유소년 아카데미 <em>라 마시아</em>에서 성장했다.
+    낯선 언어와 향수병, 매일 스스로 놓아야 하는 주사 속에서도 그는 연령별 팀을 빠르게 거쳐 올라갔다.
+  </p>
+
+  <h3>1군 데뷔와 첫 골</h3>
+  <p>
+    2004년 10월 16일, 열일곱 살의 메시는 에스파뇰과의 더비 경기에서 1군 무대에 데뷔했다. 이듬해 5월 1일 알바세테전에서는
+    팀의 간판 호나우지뉴가 띄워 준 패스를 칩슛으로 마무리해 1군 첫 골을 기록했다. 당시 구단 역사상 최연소 라리가 득점이었다.
+  </p>
+  <p>
+    같은 해 여름 그는 네덜란드에서 열린 FIFA U-20 월드컵에서 아르헨티나의 우승을 이끌며 최우수 선수상(골든볼)과 득점왕(골든부트)을 함께 받았다.
+    2008년에는 베이징 올림픽에서 금메달을 목에 걸며 세계 무대에 이름을 알렸다.
+  </p>
+</section>
+
+<!-- ================= 제3장 ================= -->
+<section class="page reveal" id="ch3" data-page="— 4 —">
+  <div class="chapter-head">
+    <div class="label">제 3 장</div>
+    <h2>바르셀로나의 황금시대</h2>
+    <div class="period">2008 – 2021</div>
+    <div class="flourish">❧ ❧ ❧</div>
+    <div>
+      <figure class="emblem barca">
+        <img src="images/barcelona.png" alt="FC 바르셀로나 엠블럼" onerror="this.parentNode.classList.add('missing')">
+        <span class="fallback">FCB</span>
+      </figure>
+    </div>
+  </div>
+
+  <p class="lead">
+    2008년 펩 과르디올라가 감독으로 부임하면서 바르셀로나는 새로운 시대를 열었다. 짧은 패스로 경기를 지배하는 '티키타카' 축구의 한가운데에
+    사비, 이니에스타, 그리고 메시가 있었다. 2008–09 시즌 바르셀로나는 리그·국왕컵·챔피언스리그를 모두 차지했고,
+    그해 남은 대회까지 휩쓸어 한 해 6관왕이라는 전례 없는 기록을 세웠다.
+  </p>
+
+  <figure class="plate">
+    <img src="images/barca2009.jpg" alt="캄프 누에서 코너킥을 차는 메시 (2009)">
+    <figcaption><b>그림 3-1.</b> 2009년 4월 11일, 캄프 누에서 열린 레크레아티보 우엘바전에서 코너킥을 차는 메시. 바르셀로나가 6관왕을 달성한 시즌이다.</figcaption>
+  </figure>
+
+  <p>
+    2009년 챔피언스리그 결승에서 메시는 맨체스터 유나이티드를 상대로 보기 드문 헤더 골을 넣었고, 그해 말 처음으로 발롱도르를 받았다.
+    이후 2012년까지 4년 연속으로 이 상을 차지했다. 특히 2012년에는 클럽과 대표팀을 합쳐 한 해 동안 <em>91골</em>을 넣어,
+    40년 가까이 깨지지 않던 게르트 뮐러의 기록을 넘어섰다.
+  </p>
+
+  <h3>MSN과 두 번째 트레블</h3>
+  <p>
+    2014년부터 메시는 루이스 수아레스, 네이마르와 함께 'MSN'으로 불린 공격 삼각편대를 이루었다.
+    2014–15 시즌 바르셀로나는 다시 한 번 리그·국왕컵·챔피언스리그를 동시에 우승하는 트레블을 달성했다.
+  </p>
+
+  <div class="note-box">
+    <div class="t">역사 노트 · 한 클럽에서의 21년</div>
+    <p>
+      메시는 바르셀로나 1군에서 공식전 778경기에 나서 672골을 넣었다. 이는 한 클럽에서 기록한 최다 골 기록으로 남아 있다.
+      그는 이 기간 라리가 10회, 챔피언스리그 4회 우승을 경험했다. 그러나 2021년 여름, 구단의 재정난으로 재계약이 무산되자
+      그는 눈물의 기자회견과 함께 21년을 보낸 클럽을 떠났다.
+    </p>
+  </div>
+</section>
+
+<!-- ================= 제4장 ================= -->
+<section class="page reveal" id="ch4" data-page="— 5 —">
+  <div class="chapter-head">
+    <div class="label">제 4 장</div>
+    <h2>대표팀의 눈물과 영광</h2>
+    <div class="period">2005 – 2024</div>
+    <div class="flourish">❧ ❧ ❧</div>
+    <div>
+      <figure class="emblem arg">
+        <img src="images/argentina.png" alt="아르헨티나 축구 국가대표팀 엠블럼" onerror="this.parentNode.classList.add('missing')">
+        <span class="fallback">AFA</span>
+      </figure>
+    </div>
+  </div>
+
+  <p class="lead">
+    클럽에서 모든 것을 이룬 메시에게도 오랫동안 채워지지 않은 자리가 있었다. 바로 아르헨티나 성인 대표팀의 우승이었다.
+    그는 2014년 브라질 월드컵에서 팀을 결승까지 이끌고 대회 최우수 선수(골든볼)로 뽑혔지만, 결승에서 독일에 연장 끝에 0–1로 졌다.
+  </p>
+  <p>
+    이어진 2015년과 2016년 코파 아메리카에서도 아르헨티나는 두 번 연속 결승에서 칠레에 승부차기로 졌다.
+    2016년 결승 직후 메시는 대표팀 은퇴를 선언했다. 그러나 나라 안팎의 만류 속에 그는 몇 달 만에 결정을 거두고 다시 대표팀 유니폼을 입었다.
+  </p>
+
+  <h3>2021년, 마라카낭의 밤</h3>
+  <p>
+    2021년 코파 아메리카 결승에서 아르헨티나는 브라질의 성지 마라카낭 경기장에서 개최국 브라질을 1–0으로 꺾었다.
+    메시가 성인 대표팀에서 처음으로 들어 올린 메이저 트로피였다.
+  </p>
+
+  <figure class="plate">
+    <img src="images/argentina2022.jpg" alt="관중석 앞에서 골을 기뻐하는 메시 (2022 월드컵 멕시코전)">
+    <figcaption><b>그림 4-1.</b> 2022년 11월 26일, 카타르 월드컵 조별리그 멕시코전에서 관중석의 아르헨티나 팬들과 함께 기뻐하는 메시. 첫 경기 패배 뒤 반드시 이겨야 했던 이 경기에서 그는 선제골을 넣었다.</figcaption>
+  </figure>
+
+  <h3>2022년, 카타르 월드컵</h3>
+  <p>
+    카타르 월드컵은 사우디아라비아에 진 충격적인 패배로 시작했다. 그러나 아르헨티나는 이후 한 경기도 지지 않고 결승에 올랐다.
+    12월 18일 프랑스와의 결승은 3–3까지 이어진 끝에 승부차기로 결정되었고, 메시는 이 경기에서 두 골을 넣었다.
+    그는 대회 골든볼을 받아 월드컵 골든볼을 두 번 받은 유일한 선수가 되었다.
+  </p>
+  <p>
+    2024년 미국에서 열린 코파 아메리카에서도 아르헨티나는 우승하며, 코파 아메리카 – 월드컵 – 코파 아메리카로 이어지는 메이저 대회 연속 우승을 완성했다.
+  </p>
+</section>
+
+<!-- ================= 제5장 ================= -->
+<section class="page reveal" id="ch5" data-page="— 6 —">
+  <div class="chapter-head">
+    <div class="label">제 5 장</div>
+    <h2>새로운 무대</h2>
+    <div class="period">2021 – 2025</div>
+    <div class="flourish">❧ ❧ ❧</div>
+  </div>
+
+  <p class="lead">
+    바르셀로나를 떠난 메시는 2021년 프랑스의 파리 생제르맹에 입단했다. 파리에서 보낸 두 시즌 동안 그는 리그1 우승을 두 번 경험했지만,
+    늘 바르셀로나 시절과 비교되는 부담 속에 있었다. 2023년 10월에는 월드컵 우승을 인정받아 통산 여덟 번째 발롱도르를 받았다.
+  </p>
+
+  <figure class="plate portrait">
+    <img src="images/miami2025.jpg" alt="인터 마이애미 훈련복을 입은 메시 (2025)">
+    <figcaption><b>그림 5-1.</b> 2025년 7월 9일, 뉴잉글랜드 레볼루션과의 원정 경기를 앞두고 몸을 푸는 인터 마이애미의 메시.</figcaption>
+  </figure>
+
+  <p>
+    2023년 여름, 메시는 유럽을 떠나 미국 메이저리그사커(MLS)의 인터 마이애미로 이적했다. 그의 합류는 미국 축구계 전체의 사건이었다.
+    경기장 표가 순식간에 팔렸고, 리그 중계 가입자도 크게 늘었다.
+  </p>
+  <p>
+    입단 직후 그는 북중미 클럽 대회인 리그스컵에서 팀 창단 첫 우승을 이끌었다. 2024년에는 정규 리그 최고 승점 팀에게 주는 서포터스 실드를 차지했고,
+    2025년에는 마침내 MLS컵 정상에 오르며 미국 무대에서도 최고의 트로피를 들어 올렸다.
+  </p>
+
+  <h3>맺음말</h3>
+  <p>
+    키가 자라지 않을지도 모른다는 진단을 받았던 소년은, 작은 체구를 낮은 무게중심과 빠른 방향 전환이라는 무기로 바꾸었다.
+    수많은 기록보다 더 오래 기억될 것은, 좌절 앞에서 멈추지 않고 다시 돌아와 끝내 꿈을 이룬 그의 이야기일 것이다.
+  </p>
+  <div class="clear"></div>
+</section>
+
+<!-- ================= 부록 ================= -->
+<section class="page reveal" id="appendix" data-page="— 7 —">
+  <div class="chapter-head">
+    <div class="label">APPENDIX</div>
+    <h2>부록 — 기록과 연표</h2>
+    <div class="flourish">❧ ❧ ❧</div>
+  </div>
+
+  <h3>A. 숫자로 보는 메시</h3>
+  <div class="stats">
+    <div class="stat"><div class="n" data-count="8">0</div><div class="l">발롱도르 수상</div></div>
+    <div class="stat"><div class="n" data-count="672">0</div><div class="l">바르셀로나 공식전 골</div></div>
+    <div class="stat"><div class="n" data-count="91">0</div><div class="l">2012년 한 해 골</div></div>
+    <div class="stat"><div class="n" data-count="4">0</div><div class="l">챔피언스리그 우승</div></div>
+    <div class="stat"><div class="n" data-count="10">0</div><div class="l">라리가 우승</div></div>
+    <div class="stat"><div class="n" data-count="2">0</div><div class="l">월드컵 골든볼</div></div>
+  </div>
+
+  <h3>B. 주요 우승 기록</h3>
+  <table>
+    <thead><tr><th>대회</th><th>우승 연도</th></tr></thead>
+    <tbody>
+      <tr><td>FIFA 월드컵</td><td>2022</td></tr>
+      <tr><td>코파 아메리카</td><td>2021, 2024</td></tr>
+      <tr><td>올림픽 축구</td><td>2008 (금메달)</td></tr>
+      <tr><td>FIFA U-20 월드컵</td><td>2005</td></tr>
+      <tr><td>UEFA 챔피언스리그</td><td>2006, 2009, 2011, 2015</td></tr>
+      <tr><td>발롱도르</td><td>2009, 2010, 2011, 2012, 2015, 2019, 2021, 2023</td></tr>
+    </tbody>
+  </table>
+
+  <h3>C. 연표</h3>
+  <table>
+    <thead><tr><th>연도</th><th>사건</th></tr></thead>
+    <tbody>
+      <tr><td>1987</td><td>6월 24일, 아르헨티나 로사리오에서 출생</td></tr>
+      <tr><td>1994</td><td>뉴웰스 올드보이스 유소년팀 입단</td></tr>
+      <tr><td>1997~98</td><td>성장 호르몬 결핍 진단</td></tr>
+      <tr><td>2000</td><td>바르셀로나 이주, '냅킨 계약'</td></tr>
+      <tr><td>2004</td><td>10월 16일, 바르셀로나 1군 데뷔</td></tr>
+      <tr><td>2005</td><td>1군 첫 골 · U-20 월드컵 우승</td></tr>
+      <tr><td>2008</td><td>베이징 올림픽 금메달</td></tr>
+      <tr><td>2009</td><td>바르셀로나 6관왕 · 첫 발롱도르</td></tr>
+      <tr><td>2012</td><td>한 해 91골 기록</td></tr>
+      <tr><td>2014</td><td>브라질 월드컵 준우승 · 대회 골든볼</td></tr>
+      <tr><td>2015</td><td>바르셀로나 두 번째 트레블</td></tr>
+      <tr><td>2016</td><td>코파 아메리카 결승 패배 후 대표팀 은퇴 선언, 같은 해 복귀</td></tr>
+      <tr><td>2021</td><td>코파 아메리카 우승 · 파리 생제르맹 이적</td></tr>
+      <tr><td>2022</td><td>카타르 월드컵 우승 · 대회 골든볼</td></tr>
+      <tr><td>2023</td><td>인터 마이애미 이적 · 리그스컵 우승 · 여덟 번째 발롱도르</td></tr>
+      <tr><td>2024</td><td>코파 아메리카 우승 · MLS 서포터스 실드</td></tr>
+      <tr><td>2025</td><td>MLS컵 우승</td></tr>
+    </tbody>
+  </table>
+
+  <h3>도판 출처</h3>
+  <ul class="credits">
+    <li>표지 — 2018 월드컵 당시 메시. 사진: Кирилл Венедиктов,
+      <a href="https://commons.wikimedia.org/wiki/File:Lionel_Messi_20180626.jpg">Wikimedia Commons</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+    <li>그림 3-1 — 사진: Tsutomu Takasu,
+      <a href="https://commons.wikimedia.org/wiki/File:Lionel_Messi_of_FC_Barcelona,_April_11,_2009.jpg">Wikimedia Commons</a>,
+      <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+    <li>그림 4-1 — 사진: Hossein Zohrevand / Tasnim News Agency,
+      <a href="https://commons.wikimedia.org/wiki/File:Argentina_vs_mexico_messi_celebra_con_tribuna.jpg">Wikimedia Commons</a>,
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+    <li>그림 5-1 — 사진: Bryan Berlin (WikiPortraits),
+      <a href="https://commons.wikimedia.org/wiki/File:Lionel_Messi_NE_Revolution_Inter_Miami_7.9.25-021.jpg">Wikimedia Commons</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+    <li>모든 사진은 원본에서 크기만 줄였으며, 화면에서 옅은 세피아 효과를 입혔습니다.</li>
+  </ul>
+</section>
+
+<footer class="colophon">
+  학습용으로 만든 팬 페이지입니다 · 기록은 2025년까지 기준<br>
+  리오넬 메시 선수 및 소속 구단·협회와 관련이 없습니다
+</footer>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("show");
+      entry.target.querySelectorAll("[data-count]").forEach(countUp);
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  function countUp(el) {
+    const target = +el.dataset.count, start = performance.now(), dur = 1400;
+    (function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+</script>
+</body>
+</html>
