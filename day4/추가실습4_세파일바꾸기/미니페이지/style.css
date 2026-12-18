@@ -1,0 +1,68 @@
+body {
+  margin: 0;
+  font-family: sans-serif;
+  color: #1E2235;
+  background: #ffffff;
+}
+
+header {
+  background: #1E2235;
+  color: white;
+  padding: 24px;
+}
+
+.sub {
+  color: #C9CDDA;
+  margin: 4px 0 0;
+}
+
+main {
+  padding: 24px;
+}
+
+.filters button {
+  font: inherit;
+  font-size: 14px;
+  color: #1E2235;
+  background: #ffffff;
+  border: 1px solid #DDE0E8;
+  border-radius: 999px;
+  padding: 6px 16px;
+  margin-right: 6px;
+  cursor: pointer;
+}
+
+.filters button.active {  /* JavaScript가 누른 버튼에 active를 붙임 */
+  background: #E2603F;
+  border-color: #E2603F;
+  color: white;
+  font-weight: bold;
+}
+
+.card.hidden {            /* JavaScript가 걸러진 카드에 hidden을 붙임 */
+  display: none;
+}
+
+#notice-list {
+  padding: 0;            /* 목록 기본 들여쓰기 없애기 */
+}
+
+.card {
+  list-style: none;
+  border: 1px solid #DDE0E8;
+  border-radius: 12px;   /* 모서리 둥글게 */
+  padding: 16px 18px;    /* 안쪽 여백 넉넉하게 (글자와 테두리 사이) */
+  margin-bottom: 16px;   /* 카드 사이 간격 넉넉하게 (8px -> 16px) */
+}
+
+.tag {
+  background: #E2603F;
+  color: white;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.date {
+  color: #888888;
+  font-size: 13px;
+}
