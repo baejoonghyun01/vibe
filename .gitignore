@@ -20,3 +20,12 @@ day3/과제4_학과별로명단나누기/output/
 day3/과제5_수료증번호/output/
 day3/과제6_출석대조/output/
 day3/과제8_PDF마무리/output/
+
+# 비밀값: 웹훅 주소 (day4/.env)
+.env
+
+# 실행할 때마다 바뀌는 기록
+day4/run_log.txt
+
+# 다시 받을 수 있는 수집 캐시
+day4/추가실습1_상세페이지수집/_cache/
