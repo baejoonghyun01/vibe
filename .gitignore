@@ -30,3 +30,6 @@ day4/run_log.txt
 # 다시 받을 수 있는 수집 캐시
 day4/추가실습1_상세페이지수집/_cache/
 day4/추가실습7_실패알림/received.jsonl
+
+# day5 개인정보: 자기소개 데이터 (이름, 생년월일 등)
+day5/연습문제3_자기소개DB/profile.sql

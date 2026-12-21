@@ -9,7 +9,7 @@
 - 글꼴은 시스템 기본 글꼴
 - 외부 라이브러리 없이, 휴대폰 화면 먼저
 
-## 파일 역할
+## 파일 역할 (`연습문제1_마감관리웹앱/` 안. 챗봇은 `연습문제2_규정챗봇/README.md` 참고)
 - `index.html` 화면 뼈대, `style.css` 디자인, `app.js` 동작
 - `config.js` Supabase 주소와 **공개용 키(publishable/anon)만**
 - `supabase.sql` 표 만들기 + RLS 규칙

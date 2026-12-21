@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>배중현 자기소개 챗봇</title>
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>배중현 자기소개 챗봇</h1>
+      <p class="sub">저에 대해 무엇이든 물어보세요. 등록된 자기소개 자료를 근거로 답해요.</p>
+    </header>
+
+    <main id="messages" class="messages" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <p class="welcome-title">무엇이 궁금하세요?</p>
+        <div class="examples">
+          <button type="button" class="example">몇 살이야?</button>
+          <button type="button" class="example">취미가 뭐야?</button>
+          <button type="button" class="example">롤모델은 누구고 왜 좋아해?</button>
+          <button type="button" class="example">무슨 공부 했어?</button>
+        </div>
+      </div>
+    </main>
+
+    <form id="chat-form" class="composer">
+      <textarea id="input" rows="1" maxlength="500" placeholder="배중현에 대해 물어보세요" aria-label="질문"></textarea>
+      <button id="send" class="btn primary" type="submit">보내기</button>
+    </form>
+  </div>
+
+  <script src="chat.js"></script>
+</body>
+</html>
