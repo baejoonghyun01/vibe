@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마감 관리</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 목록 화면 -->
+  <section id="list-screen">
+    <header class="top">
+      <h1>마감 관리</h1>
+      <p id="storage-mode" class="sub"></p>
+    </header>
+
+    <p id="error" class="error" hidden></p>
+
+    <div id="empty" class="empty" hidden>
+      <p>아직 마감이 없어요</p>
+      <p class="sub">아래 버튼으로 첫 마감을 추가해 보세요</p>
+    </div>
+
+    <ul id="deadline-list" class="list"></ul>
+
+    <button id="open-add" class="btn primary floating" type="button">+ 마감 추가</button>
+  </section>
+
+  <!-- 추가 화면 -->
+  <section id="add-screen" class="sheet" hidden>
+    <form id="add-form" class="sheet-body">
+      <h2>마감 추가</h2>
+      <label>과목
+        <input name="subject" required maxlength="50" placeholder="예: 운영체제" autocomplete="off">
+      </label>
+      <label>내용
+        <input name="content" required maxlength="200" placeholder="예: 3장 과제 제출" autocomplete="off">
+      </label>
+      <label>날짜
+        <input name="due" type="date" required>
+      </label>
+      <div class="actions">
+        <button id="cancel-add" class="btn" type="button">취소</button>
+        <button class="btn primary" type="submit">저장</button>
+      </div>
+    </form>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
