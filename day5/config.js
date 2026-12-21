@@ -7,6 +7,6 @@
 // 비밀 키(sb_secret_..., service_role)는 절대 넣지 않습니다.
 // 공개용 키를 쓰려면 supabase.sql의 RLS 규칙을 먼저 실행해야 합니다.
 window.DEADLINE_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_KEY: "",
+  SUPABASE_URL: "https://hpsabfzfalswuehlnsoi.supabase.co",
+  SUPABASE_KEY: "sb_publishable_8RsBM2Q6tmf9l385NGR6tQ_LLJdiZjO",
 };
