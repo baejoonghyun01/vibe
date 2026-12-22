@@ -31,7 +31,8 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: anthropics/claude-code-action@v1
+      - id: claude
+        uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -62,3 +63,11 @@ jobs:
             --model sonnet
             --max-turns 20
             --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*)"
+
+      # 액션은 오류 이유를 숨기므로, 실패했을 때 마지막 결과 문구만 보여 준다
+      - name: 실패 이유 보기
+        if: failure() && steps.claude.outcome == 'failure'
+        run: |
+          f="$RUNNER_TEMP/claude-execution-output.json"
+          [ -f "$f" ] || { echo "실행 기록이 없습니다."; exit 0; }
+          jq -r 'if type == "array" then .[] else . end | select(.type == "result") | .result // .errors // "이유 없음"' "$f" | head -c 500
