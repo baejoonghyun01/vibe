@@ -73,11 +73,15 @@ def send(token, chat_id, text):
     chunks = split_message(text)
     for i, chunk in enumerate(chunks, 1):
         # parse_mode 없이 일반 텍스트로 보낸다: 기사 제목의 특수문자 때문에 전송이 실패하지 않게
-        api(token, "sendMessage", {
-            "chat_id": chat_id,
-            "text": chunk,
-            "disable_web_page_preview": "true",
-        })
+        try:
+            api(token, "sendMessage", {
+                "chat_id": chat_id,
+                "text": chunk,
+                "disable_web_page_preview": "true",
+            })
+        except SystemExit as e:
+            # 다시 보낼 때 중복을 판단할 수 있게 어디까지 보냈는지 알린다
+            sys.exit(f"{e}\n[전송 상황] 전체 {len(chunks)}개 중 {i - 1}개 전송 완료, {i}번째에서 멈춤")
     print(f"[완료] 메시지 {len(chunks)}개 전송")
 
 
