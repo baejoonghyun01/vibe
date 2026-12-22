@@ -115,7 +115,7 @@ def main():
     problems = []
     if re.search(r"<script\b", text, re.I):
         problems.append("JavaScript(<script>)를 쓰지 말 것")
-    if re.search(r"""(?:src\s*=\s*["']?|url\(\s*["']?|@import\s+["']?|<link\b[^>]*href\s*=\s*["']?)\s*(?:https?:)?//""", text, re.I):
+    if re.search(r"""(?:\b(?:src|srcset|poster|href)\s*=\s*["']?|url\(\s*["']?|@import\s+["']?)\s*(?:https?:)?//""", text, re.I):
         problems.append("외부 이미지·글꼴·CSS를 쓰지 말 것")
     if problems:
         print("[문제] 이미지를 저장하지 않았습니다.")

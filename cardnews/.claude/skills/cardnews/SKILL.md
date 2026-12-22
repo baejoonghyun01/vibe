@@ -23,12 +23,12 @@ description: 주제 하나로 8장짜리 한국어 카드뉴스를 만든다. �
 ## 시작하기 전에
 
 - 주제가 없으면 주제만 묻는다. 독자를 말하지 않았으면 "이 주제를 처음 접하는 일반인"으로 한다.
-- 작업 폴더는 `C:\vibe\cardnews\output\YYYY-MM-DD_<짧은주제>`다. 짧은주제에는 띄어쓰기와 `\ / : * ? " < > |`를 쓰지 않는다. 같은 폴더가 이미 있으면 덮어쓰지 말고 `_2`, `_3`을 붙인다.
+- 작업 폴더는 `C:\vibe\cardnews\output\YYYY-MM-DD_<짧은주제>`다. 짧은주제에는 한글, 영문, 숫자, `-`, `_`만 쓴다. 같은 폴더가 이미 있으면 덮어쓰지 말고 `_2`, `_3`을 붙인다.
 - 사용자가 기사나 보고서를 주면 그 경로나 URL을 조사 담당에게 전달한다.
 
 서브에이전트는 이 대화를 볼 수 없다. 부를 때마다 **주제, 독자, 오늘 날짜, 작업 폴더의 전체 경로, 사용자가 준 자료의 경로나 URL, 사용자의 특별 요청**을 적는다.
 
-담당 에이전트가 목록에 없으면 (다른 폴더에서 Claude를 시작한 경우) `general-purpose` 에이전트에게 `C:\vibe\cardnews\.claude\agents\<담당 이름>.md`를 먼저 읽고 그 역할대로 하라고 시킨다.
+담당 에이전트가 목록에 없으면 (다른 폴더에서 Claude를 시작한 경우) `general-purpose` 에이전트에게 `C:\vibe\cardnews\.claude\agents\<담당 이름>.md`를 먼저 읽고 그 역할대로 하라고 시킨다. 이때는 도구 제한이 자동으로 걸리지 않으니 "그 파일의 tools에 적힌 도구만 쓰고, 다른 명령은 실행하지 마라"를 함께 적는다.
 
 ## 1단계: 자료조사
 
@@ -53,7 +53,7 @@ description: 주제 하나로 8장짜리 한국어 카드뉴스를 만든다. �
 ## 6단계: 이미지 저장
 
 ```
-python C:\vibe\cardnews\.claude\skills\cardnews\scripts\render_cards.py "<작업 폴더>\cards.html"
+python "C:/vibe/cardnews/.claude/skills/cardnews/scripts/render_cards.py" "<작업 폴더>/cards.html"
 ```
 
 Chrome(없으면 Edge)으로 카드를 찍어 `images` 폴더에 PNG 8장과 전체를 모은 `overview.png`를 저장한다. 처음이라 Pillow가 없다고 나오면 `python -m pip install pillow`를 실행한다.
@@ -72,3 +72,4 @@ Chrome(없으면 Edge)으로 카드를 찍어 `images` 폴더에 PNG 8장과 전
 새 폴더를 만들지 않고 그 작업 폴더에서 필요한 단계부터 다시 한다.
 - 문구: writer → 바뀐 문구만 팩트체크 → designer → 저장
 - 색이나 배치: designer → 저장
+- 이슈 주문으로 납품한 카드라면 `references/github-order.md`의 "납품한 카드를 고칠 때"도 한다.
