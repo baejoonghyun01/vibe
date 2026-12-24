@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>기분 맞춤 노래</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/clean.css">
+</head>
+<body>
+<aside>
+  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.500 7v10M21 10v4"/></svg>무드</p>
+  <nav>
+    <a href="#top" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z"/></svg>추천받기</a>
+    <a href="#records"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>내 기록</a>
+    <a href="/dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>오퍼레이터</a>
+  </nav>
+  <h2>최근에 나온 곡</h2>
+  <ul id="recents"></ul>
+</aside>
+
+<main id="top">
+  <h1>지금 기분에 맞는 노래</h1>
+  <form id="ask">
+    <label class="sr" for="text">지금 상황이나 기분</label>
+    <div class="field">
+      <textarea id="text" rows="1" maxlength="300" placeholder="무슨 일 있었어요?"></textarea>
+      <button id="go" aria-label="노래 골라줘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
+    </div>
+    <fieldset>
+      <legend class="sr">방향</legend>
+      <label><input type="radio" name="direction" value="auto" checked><span>알아서</span></label>
+      <label><input type="radio" name="direction" value="empathy"><span>공감해줘</span></label>
+      <label><input type="radio" name="direction" value="shift"><span>기분 바꿔줘</span></label>
+    </fieldset>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="support" hidden>
+    <h2>많이 힘든 상황이라면, 노래보다 먼저 이야기할 곳이 있어요</h2>
+    <p>두 곳 모두 24시간 전화할 수 있어요. 지금 당장 위험하다면 112나 119로 연락하세요.</p>
+    <ul>
+      <li>자살예방 상담전화 <a href="tel:109">109</a></li>
+      <li>정신건강 위기상담전화 <a href="tel:1577-0199">1577-0199</a></li>
+    </ul>
+    <button id="listen" type="button">그래도 노래 들을래요</button>
+  </section>
+
+  <section id="deck" hidden>
+    <h2 id="mood"></h2>
+    <div class="now">
+      <div class="screen"><div id="player"></div><a id="open" target="_blank" rel="noopener" hidden>유튜브에서 듣기</a></div>
+      <div class="info">
+        <h3 id="title"></h3>
+        <p id="artist"></p>
+        <p id="reason"></p>
+        <div class="chips">
+          <button type="button" data-react="skip">이 노래 말고</button>
+          <button type="button" data-react="더 신나게">더 신나게</button>
+          <button type="button" data-react="더 잔잔하게">더 잔잔하게</button>
+          <button type="button" data-react="ban">앞으로 빼기</button>
+        </div>
+        <form id="react">
+          <label class="sr" for="feedback">다른 요청</label>
+          <input id="feedback" maxlength="100" placeholder="다르게 바꾸기 (예: 여자 보컬로)">
+          <button>바꾸기</button>
+        </form>
+      </div>
+    </div>
+    <ol id="list"></ol>
+  </section>
+
+  <section id="ideas">
+    <h2>이런 날엔 이렇게</h2>
+    <div class="cards">
+      <button type="button" class="a" data-say="크리스마스인데 나만 혼자네"><span>크리스마스인데<br>나만 혼자네</span></button>
+      <button type="button" class="b" data-say="오늘 게임 승급했다, 신나"><span>오늘 게임<br>승급했다</span></button>
+      <button type="button" class="c" data-say="풋살하다 감기 걸렸다"><span>풋살하다<br>감기 걸렸다</span></button>
+      <button type="button" class="d" data-say="취업이 안 돼서 답답하다"><span>취업이 안 돼서<br>답답하다</span></button>
+    </div>
+  </section>
+
+  <details id="records">
+    <summary>내 기록</summary>
+    <p>최근에 나온 곡 <b id="recentCount">0</b>개는 되도록 다시 추천하지 않아요. 이 브라우저에만 저장돼요.</p>
+    <h3>앞으로 뺄 곡</h3>
+    <ul id="banned"></ul>
+    <button type="button" id="clear">기록 모두 지우기</button>
+  </details>
+  <footer><p id="mode" hidden></p><p id="privacy"></p></footer>
+</main>
+
+<dialog id="confirm">
+  <p>최근 나온 곡과 앞으로 뺄 곡 기록을 모두 지울까요? 되돌릴 수 없어요.</p>
+  <form method="dialog" class="chips"><button value="no">취소</button><button value="yes" class="strong">지우기</button></form>
+</dialog>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

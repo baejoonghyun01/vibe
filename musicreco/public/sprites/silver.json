@@ -1,0 +1,53 @@
+{
+  "cell": 48,
+  "rows": {
+    "idle": {
+      "row": 0,
+      "frames": 3
+    },
+    "rest": {
+      "row": 1,
+      "frames": 3
+    },
+    "walk": {
+      "row": 2,
+      "frames": 4
+    },
+    "hello": {
+      "row": 3,
+      "frames": 2
+    },
+    "listen": {
+      "row": 4,
+      "frames": 2
+    },
+    "talk": {
+      "row": 5,
+      "frames": 2
+    },
+    "think": {
+      "row": 6,
+      "frames": 2
+    },
+    "hop": {
+      "row": 7,
+      "frames": 1
+    },
+    "cheer": {
+      "row": 8,
+      "frames": 2
+    },
+    "dance": {
+      "row": 9,
+      "frames": 2
+    },
+    "shake": {
+      "row": 10,
+      "frames": 2
+    },
+    "care": {
+      "row": 11,
+      "frames": 2
+    }
+  }
+}
