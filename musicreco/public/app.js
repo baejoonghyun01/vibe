@@ -162,6 +162,13 @@ function render() {
     b.type = 'button';
     b.setAttribute('aria-current', i === state.cur);
     b.append(thumb(s), title, sub);
+    // 깔끔한 화면에서는 고른 이유를 곡마다 보여 준다.
+    if ($('trace') && s.reason) {
+      const why = document.createElement('span');
+      why.className = 'why';
+      why.textContent = s.reason;
+      b.append(why);
+    }
     b.onclick = () => play(i, true);
     li.append(b);
     return li;
