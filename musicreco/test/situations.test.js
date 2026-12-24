@@ -112,3 +112,25 @@ test('5. 승인: 저장과 삭제는 AI 도구에 없고, 도움 안내는 확�
   assert.equal(ask.mock.callCount(), 0);
   assert.equal((await (await post({ text: '죽고 싶다', supportSeen: true })).json()).songs.length, 5);
 });
+
+test('4. 도구 실패: 앞 모델이 붐비거나 느리면 다음 모델로 넘어가고, 1분 뒤 되돌아온다', async t => {
+  quiet(t);
+  let time = 0, used = [], first = () => Response.json({}, { status: 503 });
+  const fetch = async (_, o) => {
+    const { model } = JSON.parse(o.body);
+    used.push(model);
+    return model === 'big' ? first(o) : Response.json({ steps: ['ok'] });
+  };
+  const ask = createGemini({ key: 'K', model: 'big, lite', fetch, slow: 30, now: () => time });
+  assert.deepEqual(await ask({}), ['ok']);
+  await ask({});
+  assert.deepEqual(used, ['big', 'lite', 'lite']);
+  time = 60_000; used = [];
+  first = o => new Promise((_, no) => o.signal.addEventListener('abort', () => no(o.signal.reason)));
+  const alive = setTimeout(() => {}, 1000);
+  assert.deepEqual(await ask({}), ['ok']);
+  clearTimeout(alive);
+  assert.deepEqual(used, ['big', 'lite']);
+  const down = createGemini({ key: 'K', model: 'big,lite', fetch: async () => Response.json({}, { status: 429 }) });
+  await assert.rejects(down({}), /한도/);
+});

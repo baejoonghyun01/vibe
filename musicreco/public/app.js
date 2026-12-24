@@ -119,6 +119,7 @@ async function play(i, auto, quiet) {
       if (auto && state.songs.slice(i + 1).some(s => s.videoId || !s.checked)) continue;
       const p = await player?.catch(() => null);
       p?.stopVideo();
+      say('바로 재생할 수 없는 곡이에요. 링크로 들어 주세요.');
       return render();
     }
     render();

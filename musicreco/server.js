@@ -5,7 +5,7 @@ import { createYoutube } from './src/youtube.js';
 
 const { GEMINI_API_KEY, YOUTUBE_API_KEY, GEMINI_MODEL, PORT } = process.env;
 const port = Number(PORT) || 3058;
-const ask = GEMINI_API_KEY ? createGemini({ key: GEMINI_API_KEY, model: GEMINI_MODEL || 'gemini-3.8-flash' }) : null;
+const ask = GEMINI_API_KEY ? createGemini({ key: GEMINI_API_KEY, model: GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.5-flash-lite' }) : null;
 const youtube = YOUTUBE_API_KEY
   ? createYoutube({ key: YOUTUBE_API_KEY, cacheFile: fileURLToPath(new URL('.cache/youtube.json', import.meta.url)) })
   : null;
