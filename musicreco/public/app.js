@@ -15,10 +15,45 @@ let failed = [], mode = 'demo', busy = false, held = null, supportSeen = false, 
 const say = msg => { $('status').textContent = msg; };
 const brief = ({ genre, title, artist }) => ({ genre, title, artist });
 
+// 인터넷에 올린 앱은 비밀번호를 묻는다. 이 탭을 닫으면 잊는다.
+let code = '';
+try { code = sessionStorage.getItem('code') ?? ''; } catch { /* 저장이 막힌 브라우저 */ }
+function askCode(message) {
+  return new Promise(resolve => {
+    const box = document.createElement('dialog'), form = document.createElement('form'), label = document.createElement('label');
+    const input = document.createElement('input'), row = document.createElement('div'), ok = document.createElement('button');
+    form.method = 'dialog';
+    label.textContent = message;
+    input.type = 'password';
+    input.className = 'code';
+    input.required = true;
+    row.className = 'chips';
+    ok.className = 'strong';
+    ok.value = 'ok';
+    ok.textContent = '들어가기';
+    row.append(ok);
+    label.append(input);
+    form.append(label, row);
+    box.append(form);
+    box.onclose = () => { box.remove(); resolve(box.returnValue === 'ok' ? input.value : ''); };
+    document.body.append(box);
+    box.showModal();
+  });
+}
+async function send(path, body, headers = {}) {
+  for (let first = !code;; first = false) {
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(code && { 'X-Demo-Code': encodeURIComponent(code) }), ...headers }, body: JSON.stringify(body) });
+    if (res.status !== 401) return res;
+    code = await askCode(first ? '접속 비밀번호를 입력해 주세요.' : '비밀번호가 맞지 않아요. 다시 입력해 주세요.');
+    if (!code) return res;
+    try { sessionStorage.setItem('code', code); } catch { /* 저장이 막힌 브라우저 */ }
+  }
+}
+
 async function post(path, body) {
   let res;
   try {
-    res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    res = await send(path, body);
   } catch { throw new Error('서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || '문제가 생겼어요.');
@@ -29,7 +64,7 @@ async function post(path, body) {
 async function pick(body) {
   let res;
   try {
-    res = await fetch('/api/playlist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify(body) });
+    res = await send('/api/playlist', body, { Accept: 'application/x-ndjson' });
   } catch { throw new Error('서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.'); }
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || '문제가 생겼어요.');
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();

@@ -1,0 +1,10 @@
+.env
+.env.*
+.cache
+.claude
+.vercel
+docs
+test
+tools
+server.js
+*.md

@@ -94,6 +94,7 @@ footer{flex:none;display:flex;justify-content:space-between;gap:16px;color:var(-
 footer #mode{display:none}
 dialog{border:1px solid var(--edge);background:var(--solid);color:var(--ink);padding:20px;max-width:min(420px,90vw)}
 dialog::backdrop{background:#000a}
+dialog .code{display:block;width:100%;margin-top:12px;min-height:40px}
 dialog .chips{margin-top:16px;justify-content:end}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

@@ -95,6 +95,7 @@ fieldset input:checked+span{color:var(--ink);background:var(--lift);font-weight:
 footer{color:var(--dim);font-size:14px}
 dialog{border:0;border-radius:18px;padding:24px;background:var(--side);color:var(--ink);max-width:min(400px,90vw)}
 dialog::backdrop{background:#0008}
+dialog .code{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;background:var(--lift);padding:0 14px;min-height:44px}
 dialog .chips{margin-top:18px;justify-content:end}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1000px){.now{grid-template-columns:minmax(0,1fr);gap:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards button{aspect-ratio:4/3}}
