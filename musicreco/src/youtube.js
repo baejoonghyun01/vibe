@@ -26,24 +26,27 @@ export function playable(v, region = 'KR') {
   return s >= 60 && s <= 720;
 }
 
-// 제목이나 가수가 맞는 영상만 남기고 그럴듯한 순서로 정렬한다.
+// "거침없이 (Just do it)" 처럼 괄호 안에 다른 표기가 있으면 그것도 같은 곡명으로 본다.
+const titleNames = title => [titleKey(title), ...[...String(title ?? '').matchAll(/[([{](.*?)[)\]}]/g)].map(m => norm(m[1]))].filter(x => x.length > 1 || x === titleKey(title)).filter(Boolean);
+
+// 곡명이 맞는 영상만 남기고 그럴듯한 순서로 정렬한다. 가수만 맞으면 같은 가수의 다른 노래일 수 있어 뺀다.
 export function rank(videos, title, artist) {
-  const t = titleKey(title), a = titleKey(artist);
+  const names = titleNames(title), a = titleKey(artist);
   const wantsVariant = BAD.test(`${title} ${artist}`);
   return videos
     .map((v, i) => {
       const name = norm(v.snippet?.title), channel = norm(v.snippet?.channelTitle);
-      const hitT = t && name.includes(t);
+      const hitT = names.some(t => name.includes(t));
       const hitA = a && (name.includes(a) || channel.includes(a));
       let score = (hitT ? 4 : 0) + (hitA ? 3 : 0) - i * 0.5;
       if (/official|공식|m\/?v|music video/i.test(v.snippet?.title ?? '')) score += 1;
       if (!wantsVariant && BAD.test(v.snippet?.title ?? '')) score -= 6;
-      return { v, score, ok: (hitT || hitA) && playable(v) };
+      return { v, score, ok: hitT && playable(v) };
     })
     .filter(x => x.ok && x.score > 0)
     .sort((x, y) => y.score - x.score)
     .slice(0, 3)
-    .map(({ v }) => ({ id: v.id, views: v.statistics?.viewCount == null ? null : Number(v.statistics.viewCount) }));
+    .map(({ v }) => ({ id: v.id, title: v.snippet.title, views: v.statistics?.viewCount == null ? null : Number(v.statistics.viewCount) }));
 }
 
 export function createYoutube({ key, cacheFile, fetch = globalThis.fetch, now = Date.now }) {

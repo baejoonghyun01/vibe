@@ -134,3 +134,28 @@ test('4. 도구 실패: 앞 모델이 붐비거나 느리면 다음 모델로 �
   const down = createGemini({ key: 'K', model: 'big,lite', fetch: async () => Response.json({}, { status: 429 }) });
   await assert.rejects(down({}), /한도/);
 });
+
+test('4. 도구 실패: 최근 곡은 유튜브에서 찾지 않고, 끝내 못 고르면 싫어하는 곡만 빼고 다시 권한다', async t => {
+  const find = t.mock.fn(okTube.find);
+  const ask = async () => [call('search_song', songs[0])];
+  const post = await serve(t, { ask, youtube: { ...okTube, find } });
+  const recent = songs.map(({ genre, title, artist }) => ({ genre, title, artist }));
+  const r = await (await post({ text: '졌다', recent, disliked: [recent[1]] })).json();
+  assert.equal(find.mock.callCount(), 0);
+  assert.ok(r.partial);
+  assert.deepEqual(r.songs.map(s => s.genre).sort(), ['jpop', 'kpop', 'pop', 'rap']);
+  assert.match(r.trace.at(-1).result, /전에 나온 4곡/);
+});
+
+test('4. 도구 실패: 최근 곡을 또 고르면 한 번은 돌려보내고, 그다음엔 직전 5곡만 막는다', async t => {
+  const recent = [...songs, ...GENRES.map(g => ({ genre: g, title: `New ${g}`, artist: 'N' }))].map(({ genre, title, artist }) => ({ genre, title, artist }));
+  const retry = [call('search_song', songs[0]), call('search_song', songs[1])];
+  const r = await (await (await serve(t, { ask: turns([finish], retry, [finish]), youtube: okTube }))({ text: '졌다', recent })).json();
+  assert.equal(r.partial, false);
+  assert.equal(r.songs.length, 5);
+  assert.deepEqual(r.trace.map(x => x.ok), [false, true, true, true]);
+  const again = songs.map(s => ({ ...s, title: `New ${s.genre}` }));
+  const stuck = async () => [call('set_playlist', { mood: 'm', needs_support: false, songs: again })];
+  const last = await (await (await serve(t, { ask: stuck, youtube: null }))({ text: '졌다', recent })).json();
+  assert.ok(last.partial, '직전 5곡은 끝까지 막는다');
+});

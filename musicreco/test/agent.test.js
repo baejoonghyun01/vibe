@@ -49,6 +49,10 @@ test('재생할 수 없는 영상과 커버를 거른다', () => {
   const got = rank([vid('cover', 'Bad Day Daniel Powter cover'), vid('other', '전혀 다른 영상'), vid('mv', 'Daniel Powter - Bad Day (Official)')], 'Bad Day', 'Daniel Powter');
   assert.equal(got[0].id, 'mv');
   assert.ok(!got.some(v => v.id === 'other'));
+  // 가수만 같은 다른 노래는 쓰지 않는다. 실제로 '취중진담 - Epik High'에 '술이 달다' 영상이 붙은 적이 있다.
+  assert.deepEqual(rank([vid('wrong', 'EPIK HIGH (에픽하이) - 술이 달다 (LOVE DRUNK)')], '취중진담', 'Epik High'), []);
+  assert.equal(rank([vid('en', 'BSS (SEVENTEEN) Just Do It Official MV')], '거침없이 (Just do it)', 'BSS')[0].id, 'en');
+  assert.equal(rank([vid('ja', 'あいみょん - マリーゴールド')], 'マリーゴールド (마리골드)', 'Aimyon')[0].id, 'ja');
 });
 
 test('에이전트: 규칙을 어기면 고치고, 첫 두 곡을 확인한 뒤 확정한다', async () => {

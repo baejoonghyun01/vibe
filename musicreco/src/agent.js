@@ -11,7 +11,7 @@ const genre = { type: 'string', enum: GENRES };
 export const TOOLS = [
   { type: 'function', name: 'get_history', description: '최근에 나온 곡과 사용자가 싫어하는 곡을 조회한다. 여기 있는 곡은 다시 고를 수 없다.', parameters: { type: 'object', properties: {} } },
   { type: 'function', name: 'get_trending_jpop', description: '지금 일본 유튜브 인기 음악 목록을 조회한다. 최신 유행곡을 J-pop으로 고르고 싶을 때만 쓴다.', parameters: { type: 'object', properties: {} } },
-  { type: 'function', name: 'search_song', description: '유튜브에 실제로 있고 재생할 수 있는 곡인지 확인한다. 하루 한도가 적으니 꼭 필요한 곡만 확인한다.', parameters: { type: 'object', properties: { genre, title: str('원어 곡명'), artist: str('가수') }, required: ['genre', 'title', 'artist'] } },
+  { type: 'function', name: 'search_song', description: '유튜브에 실제로 있고 재생할 수 있는 곡인지 확인한다. 하루 한도가 적으니 꼭 필요한 곡만 확인한다.', parameters: { type: 'object', properties: { genre, title: str('원어 곡명만. 가수 이름을 넣지 않는다. 예: Dynamite'), artist: str('가수 이름만. 예: BTS') }, required: ['genre', 'title', 'artist'] } },
   {
     type: 'function', name: 'set_playlist', description: '재생 목록을 확정한다. 규칙에 어긋나면 이유가 돌아오니 고쳐서 다시 부른다.',
     parameters: {
@@ -43,7 +43,7 @@ export function systemPrompt({ slots, jpopMode, checkFirst }) {
 순서
 1. get_history로 피해야 할 곡을 확인한다.
 2. 감정을 읽고 장르 [${slots.join(', ')}]에서 정확히 한 곡씩 고른다. 재생 순서는 감정 흐름에 맞춰 자유롭게 정한다.
-3. 재생할 순서로 앞의 ${checkFirst}곡만 search_song으로 확인한다. ok가 false면 같은 장르의 다른 곡으로 바꾼다. error가 quota면 더 검색하지 않는다.
+3. 재생할 순서로 앞의 ${checkFirst}곡만 search_song으로 확인한다. ok가 false면 같은 장르의 다른 곡으로 바꾼다. video가 고른 곡이나 가수와 다르면 바르게 고쳐 다시 확인하거나 다른 곡으로 바꾼다. error가 quota면 더 검색하지 않는다.
 4. set_playlist로 확정한다.
 
 장르
@@ -76,7 +76,7 @@ export function traceRow(name, args, out) {
   else if (out.errors) result = '규칙에 어긋나 다시 고름: ' + out.errors.join(' ');
   else if (name === 'get_history') result = `최근 ${out.recent.length}곡, 싫어하는 곡 ${out.disliked.length}곡`;
   else if (name === 'get_trending_jpop') result = `${out.videos.length}곡 조회`;
-  else if (name === 'search_song') result = '재생 가능' + (out.views == null ? '' : `, 조회수 ${out.views.toLocaleString('ko-KR')}회`);
+  else if (name === 'search_song') result = '재생 가능' + (out.video ? `, 영상 「${out.video}」` : '') + (out.views == null ? '' : `, 조회수 ${out.views.toLocaleString('ko-KR')}회`);
   else result = '규칙 통과, 목록 확정';
   const what = name === 'search_song' && args?.title ? `${args.title} - ${args.artist ?? ''}` : '';
   return { tool: String(name), what, why: WHY[name] ?? '', ok: !out.error && !out.errors, result };
@@ -111,6 +111,10 @@ export async function runAgent(req, { ask, youtube, jpopMode, onStep = () => {},
   const system = systemPrompt({ slots, jpopMode, checkFirst });
   onStep('기분을 읽고 있어요');
   const trace = [];
+  const keys = list => new Set(list.map(s => titleKey(s.title)));
+  const never = keys([...disliked, ...kept]);
+  // 최근 곡은 되도록 피한다. 한 번 어긋난 뒤에는 직전에 나온 5곡만 막아 같은 실수로 횟수를 다 쓰지 않게 한다.
+  let avoid = recent;
   let calls = 0, quota = false, result = null;
 
   const run = {
@@ -127,21 +131,30 @@ export async function runAgent(req, { ask, youtube, jpopMode, onStep = () => {},
       if (!youtube) return { ok: false, error: '유튜브 키가 없습니다. 검색하지 말고 set_playlist를 부르세요.' };
       if (quota) return { ok: false, error: 'quota' };
       if (!title || !artist || !slots.includes(genre)) return { ok: false, error: `genre는 [${slots.join(', ')}] 중 하나이고 title, artist가 필요합니다.` };
+      // 어차피 쓸 수 없는 곡에 유튜브 한도를 쓰지 않는다.
+      const k = titleKey(title);
+      if (keys(avoid).has(k) || never.has(k)) {
+        avoid = recent.slice(-5);
+        return { ok: false, error: '이미 나왔거나 뺀 곡입니다. get_history에 없는 곡을 고르세요.' };
+      }
       onStep(`유튜브에서 ${title} 찾는 중이에요`);
       const list = await youtube.find(title, artist, signal);
       if (!list.length) return { ok: false, error: '재생할 수 있는 영상이 없습니다. 다른 곡을 고르세요.' };
       found.set(songKey(title, artist), { song: { genre, title, artist }, list });
-      return { ok: true, views: list[0].views };
+      return { ok: true, video: list[0].title, views: list[0].views };
     },
     set_playlist({ mood, needs_support, songs }) {
       onStep('순서를 맞추고 있어요');
-      const errors = checkPlaylist(songs, req);
+      const errors = checkPlaylist(songs, { ...req, recent: avoid });
       if (!errors.length && youtube && !quota) {
         for (const s of songs.slice(0, checkFirst)) {
           if (!found.has(songKey(s.title, s.artist))) errors.push(`"${s.title} - ${s.artist}"을(를) search_song으로 먼저 확인하세요. 곡명과 가수 표기는 검색할 때와 똑같이 쓰세요.`);
         }
       }
-      if (errors.length) return { ok: false, errors };
+      if (errors.length) {
+        avoid = recent.slice(-5);
+        return { ok: false, errors };
+      }
       result = {
         mood: String(mood ?? ''), support: needs_support === true, partial: false,
         songs: songs.map(s => finishSong(s, found.get(songKey(s.title, s.artist))?.list, jpopMode)),
@@ -178,16 +191,23 @@ export async function runAgent(req, { ask, youtube, jpopMode, onStep = () => {},
   if (result) return { ...result, quota, trace };
 
   // 시간이나 횟수를 넘기면 확인된 곡만이라도 보여 준다.
-  const blocked = new Set([...recent, ...disliked, ...kept].map(s => titleKey(s.title)));
   const genres = new Set();
   const songs = [];
   for (const { song, list } of found.values()) {
-    if (genres.has(song.genre) || blocked.has(titleKey(song.title))) continue;
+    if (genres.has(song.genre)) continue;
     genres.add(song.genre);
     songs.push(finishSong({ ...song, reason: '시간 안에 찾은 곡이에요.' }, list, jpopMode));
   }
+  // 확인된 곡이 없으면 전에 나온 곡이라도 다시 권한다. 싫어하는 곡은 끝까지 뺀다.
+  if (!songs.length) {
+    for (const s of [...recent].reverse()) {
+      if (genres.has(s.genre) || !slots.includes(s.genre) || never.has(titleKey(s.title))) continue;
+      genres.add(s.genre);
+      songs.push(finishSong({ ...s, reason: '새 곡을 찾지 못해 전에 나온 곡을 다시 골랐어요.' }, null, jpopMode));
+    }
+  }
   if (!songs.length) throw new GeminiError('노래를 고르지 못했어요. 다시 시도해 주세요.');
-  trace.push({ tool: '중단', what: '', why: `도구 ${maxCalls}회 또는 ${timeLimit / 1000}초 한도를 지키거나 오류가 나서`, ok: false, result: `확인된 ${songs.length}곡만 보여 줌` });
+  trace.push({ tool: '중단', what: '', why: `도구 ${maxCalls}회 또는 ${timeLimit / 1000}초 한도를 지키거나 오류가 나서`, ok: false, result: found.size ? `확인된 ${songs.length}곡만 보여 줌` : `전에 나온 ${songs.length}곡을 다시 보여 줌` });
   return { mood: '', support: false, partial: true, songs, quota, trace };
 }
 

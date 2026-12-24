@@ -224,7 +224,7 @@ function show(r) {
   play(0, false, true);
   // 대화 화면에서는 DJ의 대답이 보이도록 그대로 둔다.
   if (matchMedia('(max-width:820px)').matches && !document.querySelector('.view')) $('deck').scrollIntoView({ block: 'start' });
-  if (r.partial) say('시간이 부족해서 찾은 곡만 먼저 보여 드려요.');
+  if (r.partial) say('다 고르지 못해서 찾은 곡만 먼저 보여 드려요.');
 }
 
 async function start() {
