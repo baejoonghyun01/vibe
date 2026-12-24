@@ -67,6 +67,11 @@ fieldset input:checked+span{color:var(--ink);background:var(--lift);font-weight:
 #list small{font-size:14px;color:var(--dim)}
 #list [aria-current=true] b{color:var(--key);font-weight:800}
 
+#trace{margin-top:18px}
+#trace summary{min-height:44px;padding:10px;font-weight:700;cursor:pointer}
+#trace li{padding:9px 10px;border-top:1px solid var(--line)}
+#trace small{display:block;font-size:14px;color:var(--dim)}
+
 #ideas{margin-bottom:40px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:14px}
 .cards button{aspect-ratio:4/5;border-radius:16px;padding:18px;display:flex;align-items:end;text-align:start;color:#fff;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.03em;transition:scale .2s}

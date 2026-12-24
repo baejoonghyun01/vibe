@@ -52,5 +52,6 @@ export function demoPlaylist({ text, direction, feedback, slots, recent, dislike
     return inMood[0] ?? fresh[0] ?? usable[0] ?? all[0];
   }).filter(Boolean).map(({ mood: _, ...s }) => ({ ...s, checked: true, label: '', link: searchLink(s.title, s.artist) }));
   if (direction === 'shift' && !feedback) songs.reverse();
-  return { mood: MOODS[mood], support: false, partial: false, quota: false, songs };
+  const trace = [{ tool: '데모', what: '', why: 'API 키가 없어서', ok: true, result: `AI와 유튜브 검색 없이 준비된 15곡에서 ${songs.length}곡을 고름` }];
+  return { mood: MOODS[mood], support: false, partial: false, quota: false, songs, trace };
 }

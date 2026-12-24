@@ -194,6 +194,20 @@ function renderRecords() {
   }));
 }
 
+// Agent가 쓴 도구 기록. 깔끔한 화면에만 있다.
+const TOOL = { get_history: '기록 확인', get_trending_jpop: '일본 인기곡 조회', search_song: '유튜브 확인', set_playlist: '목록 확정' };
+function renderTrace(rows = []) {
+  if (!$('trace')) return;
+  $('trace').hidden = !rows.length;
+  $('traceList').replaceChildren(...rows.map(r => {
+    const li = document.createElement('li'), b = document.createElement('b'), small = document.createElement('small');
+    b.textContent = (TOOL[r.tool] ?? r.tool) + (r.what ? ' · ' + r.what : '');
+    small.textContent = [r.why, r.result].filter(Boolean).join(' → ');
+    li.append(b, small);
+    return li;
+  }));
+}
+
 // ---------- 요청 ----------
 function show(r) {
   $('support').hidden = !r.support;
@@ -204,6 +218,7 @@ function show(r) {
   $('mood').textContent = r.mood;
   say('플레이어를 준비하고 있어요.');
   remember(r.songs);
+  renderTrace(r.trace);
   emit('songs', { mood: r.mood, song: r.songs[0], partial: r.partial });
   play(0, false, true);
   // 대화 화면에서는 DJ의 대답이 보이도록 그대로 둔다.
@@ -261,6 +276,7 @@ async function revise(feedback, one) {
     const added = r.songs.slice(0, free.length);
     added.forEach((s, n) => { songs[free[n]] = s; });
     remember(added);
+    renderTrace(r.trace);
     render();
     say(added.length ? '바꿨어요.' : '바꿀 곡을 찾지 못했어요.');
     if (!free.includes(from)) emit('revised', added);
