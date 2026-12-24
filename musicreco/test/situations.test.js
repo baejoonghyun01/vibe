@@ -1,0 +1,114 @@
+// 8일차 '실행 테스트' 다섯 가지 상황. Gemini와 유튜브는 가짜로 바꿔 서버 전체를 확인한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GENRES } from '../src/rules.js';
+import { TOOLS } from '../src/agent.js';
+import { createGemini } from '../src/gemini.js';
+import { createApp } from '../src/app.js';
+
+const songs = GENRES.map(g => ({ genre: g, title: `T ${g}`, artist: `A ${g}`, reason: '이유', backup: { title: `B ${g}`, artist: `BA ${g}`, reason: '예비' } }));
+const call = (name, args = {}) => ({ type: 'function_call', id: name, name, arguments: args });
+const finish = call('set_playlist', { mood: '답답함', needs_support: false, songs });
+const okTube = { find: async t => [{ id: 'id-' + t, views: 1234 }], trendingJapan: async () => [] };
+const turns = (...list) => async () => list.shift() ?? [];
+const normal = () => turns([call('get_history')], [call('search_song', songs[0]), call('search_song', songs[1])], [finish]);
+
+async function serve(t, deps) {
+  const app = createApp(deps);
+  await new Promise(r => app.listen(0, '127.0.0.1', r));
+  t.after(() => app.close());
+  const url = `http://127.0.0.1:${app.address().port}/api/playlist`;
+  return (body, headers) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+}
+const quiet = t => t.mock.method(console, 'error', () => {});
+
+test('1. 정상 입력: 5곡과 이유, 도구 기록이 정해진 형식으로 나온다', async t => {
+  const post = await serve(t, { ask: normal(), youtube: okTube });
+  const r = await (await post({ text: '취업이 안 돼서 답답하다' })).json();
+  assert.deepEqual(r.songs.map(s => s.genre), GENRES);
+  assert.ok(r.songs.every(s => s.title && s.artist && s.reason && s.link));
+  assert.deepEqual(r.trace.map(x => x.tool), ['get_history', 'search_song', 'search_song', 'set_playlist']);
+  assert.ok(r.trace.every(x => x.ok && x.why && x.result));
+  assert.equal(r.trace[1].what, 'T rap - A rap');
+  assert.match(r.trace[1].result, /1,234회/);
+  assert.ok(!JSON.stringify(r.trace).includes('취업'), '기록에 사용자 문장이 들어가면 안 된다');
+});
+
+test('1. 정상 입력: 데모는 AI를 쓰지 않았다고 기록에 밝힌다', async t => {
+  const post = await serve(t, {});
+  const r = await (await post({ text: '졌다' })).json();
+  assert.equal(r.trace.length, 1);
+  assert.match(r.trace[0].result, /AI와 유튜브 검색 없이/);
+});
+
+test('2. 빈 입력: AI를 부르지 않고 안내한다', async t => {
+  const ask = t.mock.fn(normal());
+  const post = await serve(t, { ask, youtube: okTube });
+  for (const body of [{}, { text: '' }, { text: '  \n ' }]) {
+    const res = await post(body);
+    assert.equal(res.status, 400);
+    assert.match((await res.json()).error, /한 문장으로/);
+  }
+  assert.equal(ask.mock.callCount(), 0);
+});
+
+test('3. 이상한 입력: 긴 문장은 300자로 자르고, 형식이 틀리면 거절한다', async t => {
+  let prompt;
+  const next = normal();
+  const ask = a => { prompt ??= a.input[0].content[0].text; return next(); };
+  const post = await serve(t, { ask, youtube: okTube });
+  assert.equal((await post({ text: '가'.repeat(5000) })).status, 200);
+  assert.equal(prompt.match(/가/g).length, 300);
+  for (const body of ['{깨진 JSON', 'null', '"글자"', { text: 123 }, { text: ['a'] }, { text: 'x', slots: ['없는 장르'] }, { text: 'x', pad: 'a'.repeat(70_000) }]) {
+    const res = await post(body);
+    assert.equal(res.status, 400, JSON.stringify(body).slice(0, 40));
+    assert.ok((await res.json()).error);
+  }
+  assert.equal((await post('a=1', { 'Content-Type': 'text/plain' })).status, 400);
+});
+
+test('4. 도구 실패: 유튜브가 안 되면 멈추지 않고, 실패를 기록에 남긴다', async t => {
+  quiet(t);
+  const youtube = { ...okTube, find: async title => { if (title === 'T rap') throw new Error('접속 실패'); return okTube.find(title); } };
+  const swapped = songs.map((s, i) => (i ? s : { ...s, title: 'New rap' }));
+  const ask = turns(
+    [call('search_song', songs[0])],
+    [call('search_song', swapped[0]), call('search_song', swapped[1])],
+    [call('set_playlist', { mood: 'm', needs_support: false, songs: swapped })],
+  );
+  const r = await (await (await serve(t, { ask, youtube }))({ text: '졌다' })).json();
+  assert.equal(r.songs.length, 5);
+  assert.deepEqual(r.trace.map(x => x.ok), [false, true, true, true]);
+  assert.match(r.trace[0].result, /조회에 실패/);
+});
+
+test('4. 도구 실패: Gemini가 안 되면 서버가 살아 있고 키 없이 안내한다', async t => {
+  const log = quiet(t);
+  const replies = [
+    () => Response.json({ error: { message: 'API key not valid: SECRET' } }, { status: 400 }),
+    () => Response.json({}, { status: 429 }),
+    () => { throw new TypeError('fetch failed'); },
+  ];
+  for (const reply of replies) {
+    const post = await serve(t, { ask: createGemini({ key: 'SECRET', model: 'm', fetch: async () => reply() }), youtube: okTube });
+    const res = await post({ text: '졌다' });
+    const body = await res.text();
+    assert.ok(res.status >= 500);
+    assert.ok(JSON.parse(body).error);
+    assert.ok(!body.includes('SECRET'));
+    const lines = (await (await post({ text: '졌다' }, { Accept: 'application/x-ndjson' })).text()).trim().split('\n').map(l => JSON.parse(l));
+    assert.ok(lines.at(-1).error);
+  }
+  assert.ok(!JSON.stringify(log.mock.calls.map(c => c.arguments)).includes('SECRET'));
+});
+
+test('5. 승인: 저장과 삭제는 AI 도구에 없고, 도움 안내는 확인 전까지 AI를 부르지 않는다', async t => {
+  assert.deepEqual(TOOLS.map(x => x.name), ['get_history', 'get_trending_jpop', 'search_song', 'set_playlist']);
+  const ask = t.mock.fn(normal());
+  const post = await serve(t, { ask, youtube: okTube });
+  const r = await (await post({ text: '죽고 싶다' })).json();
+  assert.equal(r.support, true);
+  assert.deepEqual(r.songs, []);
+  assert.equal(ask.mock.callCount(), 0);
+  assert.equal((await (await post({ text: '죽고 싶다', supportSeen: true })).json()).songs.length, 5);
+});
