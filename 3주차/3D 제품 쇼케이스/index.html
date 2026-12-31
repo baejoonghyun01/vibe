@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>벨벳 체어</title>
+  <link rel="icon" href="data:," />
+  <style>
+    #loader {
+      position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 1rem;
+      padding: 1.5rem; background: #fff; color: #2b1a12; text-align: center;
+      font: 400 1rem/1.6 "IBM Plex Sans KR", system-ui, sans-serif; transition: opacity .5s, visibility .5s;
+    }
+    #loader.done { opacity: 0; visibility: hidden; }
+    #loader strong { font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    #loader .track { width: min(15rem, 60vw); height: 4px; border-radius: 4px; background: #eee4dd; overflow: hidden; }
+    #loader .bar { height: 100%; background: #e2611c; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+    #loader .actions { display: none; gap: .5rem; }
+    #loader.failed .actions { display: flex; }
+    #loader.failed strong, #loader.failed .track { display: none; }
+    #loader button { font: inherit; padding: .6rem 1.1rem; border: 1px solid #2b1a12; border-radius: .6rem; background: none; color: inherit; cursor: pointer; }
+    #loader button:first-child { background: #2b1a12; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <strong>0%</strong>
+    <div class="track" role="progressbar" aria-label="의자 모델 불러오기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
+    <p role="status">의자를 불러오는 중입니다</p>
+    <div class="actions"><button type="button" id="retry">다시 시도</button><button type="button" id="skip">글만 보기</button></div>
+  </div>
+  <script>
+    // 3D 코드가 도착하기 전부터 모델을 받으면서 실제 받은 용량으로 진행률을 표시합니다.
+    window.introLoader = (() => {
+      const MODEL = '/models/chair.glb';
+      const FALLBACK_BYTES = 4125648; // 서버가 전체 용량을 알려 주지 않을 때 쓰는 파일 크기
+      const el = document.getElementById('loader');
+      const track = el.querySelector('.track');
+      const show = (percent) => {
+        el.querySelector('strong').textContent = percent + '%';
+        el.querySelector('.bar').style.transform = 'scaleX(' + percent / 100 + ')';
+        track.setAttribute('aria-valuenow', percent);
+      };
+      const done = () => { if (!el.classList.contains('failed')) { show(100); el.classList.add('done'); } };
+      const fail = () => {
+        el.classList.add('failed');
+        el.querySelector('p').textContent = '의자 모델을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      };
+      document.getElementById('retry').onclick = () => location.reload();
+      document.getElementById('skip').onclick = () => el.classList.add('done');
+
+      const model = (async () => {
+        const res = await fetch(MODEL);
+        if (!res.ok) throw new Error('모델 응답 ' + res.status);
+        const total = (!res.headers.get('content-encoding') && +res.headers.get('content-length')) || FALLBACK_BYTES;
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        for (;;) {
+          const { done: end, value } = await reader.read();
+          if (end) break;
+          chunks.push(value);
+          loaded += value.length;
+          show(Math.min(95, Math.floor((loaded / total) * 95))); // 나머지 5%는 화면에 그릴 준비
+        }
+        return new Blob(chunks).arrayBuffer();
+      })();
+      model.catch(fail);
+      return { model, done, fail };
+    })();
+  </script>
+  <div id="root"></div>
+  <script type="module" src="/src/intro.jsx"></script>
+</body>
+</html>
