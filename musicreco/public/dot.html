@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>뮤직 오퍼레이터</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="/dot.css">
+</head>
+<body>
+<header>
+  <h1>뮤직 오퍼레이터</h1>
+  <nav>
+    <details id="records">
+      <summary>내 기록</summary>
+      <div class="panel">
+      <p>최근에 나온 곡 <b id="recentCount">0</b>개는 되도록 다시 추천하지 않아요. 이 브라우저에만 저장돼요.</p>
+      <h2>앞으로 뺄 곡</h2>
+      <ul id="banned"></ul>
+      <button type="button" id="clear">기록 모두 지우기</button>
+      </div>
+    </details>
+    <a href="/">깔끔한 화면</a>
+  </nav>
+</header>
+
+<main>
+  <div class="view"><canvas id="scene" role="img" aria-label="홀로그램 계기판 앞에 선 도트 로봇 디디"></canvas>
+    <span class="dial" id="gClock"></span><span class="dial" id="gTrack"></span>
+    <span class="hud" id="hudState">대기 중</span><span class="hud" id="hudTime"></span>
+  </div>
+
+  <section class="talk" aria-label="대화창">
+    <div id="log" role="log" aria-label="DJ 디디와의 대화"></div>
+    <p class="ask-label" id="pickLabel">무슨 말을 할까요?</p>
+    <div class="picks" id="starters">
+      <button type="button" data-say="크리스마스인데 나만 혼자네">나만 혼자야</button>
+      <button type="button" data-say="오늘 게임 이겼다, 신나">오늘 이겼어</button>
+      <button type="button" data-say="감기 걸려서 쉬고 싶다">좀 쉬고 싶어</button>
+    </div>
+    <form id="ask">
+      <label class="sr" for="text">디디에게 할 말</label>
+      <textarea id="text" rows="1" maxlength="300" placeholder="무슨 일 있었어요?"></textarea>
+      <button id="go">말하기</button>
+      <fieldset>
+        <legend class="sr">방향</legend>
+        <label><input type="radio" name="direction" value="auto" checked><span>알아서</span></label>
+        <label><input type="radio" name="direction" value="empathy"><span>공감해줘</span></label>
+        <label><input type="radio" name="direction" value="shift"><span>기분 바꿔줘</span></label>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section id="support" hidden>
+    <h2>지금 이야기할 수 있는 곳</h2>
+    <p>두 곳 모두 24시간 전화할 수 있어요. 지금 당장 위험하다면 112나 119로 연락하세요.</p>
+    <ul>
+      <li>자살예방 상담전화 <a href="tel:109">109</a></li>
+      <li>정신건강 위기상담전화 <a href="tel:1577-0199">1577-0199</a></li>
+    </ul>
+    <button id="listen" type="button">그래도 노래 들을래요</button>
+  </section>
+
+  <section id="deck" hidden>
+    <h2 class="sr" id="mood"></h2>
+    <div class="now">
+      <div class="screen"><div id="player"></div><a id="open" target="_blank" rel="noopener" hidden>유튜브에서 듣기</a></div>
+      <h2 id="title"></h2>
+      <p id="artist"></p>
+      <p id="reason" hidden></p>
+      <div class="chips">
+        <button type="button" data-react="skip">이 노래 말고</button>
+        <button type="button" data-react="더 신나게">더 신나게</button>
+        <button type="button" data-react="더 잔잔하게">더 잔잔하게</button>
+        <button type="button" data-react="ban">앞으로 빼기</button>
+      </div>
+      <form id="react">
+        <label class="sr" for="feedback">다른 요청</label>
+        <input id="feedback" maxlength="100" placeholder="남은 곡 바꾸기 (예: 여자 보컬로)">
+        <button>바꾸기</button>
+      </form>
+    </div>
+    <ol id="list"></ol>
+  </section>
+
+</main>
+<footer><p id="mode" hidden></p><p id="privacy"></p></footer>
+
+<dialog id="confirm">
+  <p>최근 나온 곡과 앞으로 뺄 곡 기록을 모두 지울까요? 되돌릴 수 없어요.</p>
+  <form method="dialog" class="chips"><button value="no">취소</button><button value="yes">지우기</button></form>
+</dialog>
+<script src="/dot.js" type="module"></script>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
